@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="card">
+    <h1>Login</h1>
+    <p class="subtitle">Sign in to access your role dashboard.</p>
+    <form id="login-form">
+      <p>
+        <label>
+          Username
+          <input id="username" name="username" autocomplete="username" required>
+        </label>
+      </p>
+      <p>
+        <label>
+          Password
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+      </p>
+      <button type="submit">Login</button>
+    </form>
+    <p id="message" role="status"></p>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    const ROLE_ROUTES = {
+      admin: "dashboard/admin-dashboard.html",
+      staff: "dashboard/staff-dashboard.html",
+      viewer: "dashboard/viewer-dashboard.html"
+    };
+
+    function openDashboard(role) {
+      const target = ROLE_ROUTES[role];
+      if (target) {
+        window.location.href = target;
+      }
+    }
+
+    const savedSession = getSession();
+    if (savedSession) {
+      openDashboard(savedSession.role);
+    }
+
+    document.getElementById("login-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const session = login(username, password);
+      const message = document.getElementById("message");
+
+      if (session) {
+        openDashboard(session.role);
+      } else {
+        message.textContent = "Invalid username or password.";
+      }
+    });
+  </script>
+</body>
+</html>
